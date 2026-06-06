@@ -1,0 +1,31 @@
+services:
+  app:
+    image: maven:3-eclipse-temurin-26
+    working_dir: /workspace
+    volumes:
+      - ./schoolcore-admin-api:/workspace:Z
+      - maven-cache:/root/.m2
+    ports:
+      - "8081:8080"
+      - "5005:5005"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/dbname
+      - SPRING_DATASOURCE_USERNAME=postgresuser
+      - SPRING_DATASOURCE_PASSWORD=postgresdbpassword
+    depends_on:
+      - db
+    command: >
+      mvn -DskipTests spring-boot:run -Dspring-boot.run.jvmArguments="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+
+  db:
+    image: postgres:17
+    environment:
+      - POSTGRES_DB=postgresdb
+      - POSTGRES_USER=postgresuser
+      - POSTGRES_PASSWORD=postgresdbpassword
+    volumes:
+      - postgres-data:/var/lib/postgresql/data:Z
+
+volumes:
+  maven-cache:
+  postgres-data:
